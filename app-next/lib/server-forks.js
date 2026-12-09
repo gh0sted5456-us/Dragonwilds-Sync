@@ -151,7 +151,14 @@ async function refreshFork(coreDir, world, { onLog = () => {}, onProgress = () =
     if (previous?.sha256 === file.sha256) continue;
     const current = path.join(target, file.relative);
     const currentHash = fs.existsSync(current) && fs.statSync(current).isFile() ? await hash(current) : null;
-    if (currentHash && currentHash !== (previous?.sha256 || file.sha256)) conflicts.push(file.relative);
+    // A previous update attempt, a legacy hard-linked profile, or Steam itself
+    // may already have materialized the new Core bytes in this profile while
+    // its ledger still describes the prior build. That is not a user-modified
+    // base file and must not block the refresh; the staged ledger below adopts
+    // the verified new hash. Only content matching neither the old nor new Core
+    // version is a real conflict.
+    if (currentHash === file.sha256) continue;
+    if (currentHash && currentHash !== previous?.sha256) conflicts.push(file.relative);
     else changes.push({ kind: "copy", file });
   }
   for (const file of ledger.files) {

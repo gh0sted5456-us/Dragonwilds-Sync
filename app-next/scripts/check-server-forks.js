@@ -73,8 +73,16 @@ async function main() {
   fs.writeFileSync(secondMod, "private mod");
   fs.writeFileSync(path.join(template, "RSDragonwilds", "Content", "base.pak"), "new base");
   fs.writeFileSync(path.join(template, "RSDragonwilds", "Content", "added.bin"), "new file");
+  // Simulate a legacy hard link or interrupted prior refresh: the profile
+  // already contains the new verified Core bytes, but its ledger still records
+  // the old hash. This is already up to date, not a modified-file conflict.
+  fs.copyFileSync(
+    path.join(template, "RSDragonwilds", "Content", "base.pak"),
+    path.join(second.installDir, "RSDragonwilds", "Content", "base.pak"),
+  );
   const refreshed = await forks.refreshFork(template, secondWorld);
   assert.equal(refreshed.updated, true);
+  assert.equal(refreshed.changedFiles, 1, "already-updated Core bytes must not be recopied or reported as conflicts");
   assert.equal(refreshed.buildId, "200", "staged refresh must validate against its new ledger");
   assert.equal(fs.readFileSync(path.join(second.installDir, manifest), "utf8"), '"buildid" "100"\n"LastUpdated" "different"');
   assert.equal(fs.readFileSync(path.join(second.installDir, logicMod), "utf8"), "profile logic mod");

@@ -112,6 +112,17 @@ function readLedger(installDir) {
   } catch { return null; }
 }
 
+function writeLedger(installDir, ledger) {
+  const destination = path.join(installDir, LEDGER);
+  const temporary = path.join(installDir, `${LEDGER}.${crypto.randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(temporary, JSON.stringify(ledger, null, 2), { encoding: "utf8", flag: "wx" });
+    fs.renameSync(temporary, destination);
+  } finally {
+    if (fs.existsSync(temporary)) fs.rmSync(temporary, { force: true });
+  }
+}
+
 async function captureBaseline(coreDir, world, { onLog = () => {} } = {}) {
   if (!managedFork(world, coreDir)) return null;
   const existing = readLedger(world.install_dir);
@@ -128,7 +139,7 @@ async function captureBaseline(coreDir, world, { onLog = () => {} } = {}) {
     if (fs.existsSync(target) && fs.statSync(target).isFile() && (await hash(target)) === file.sha256) files.push(file);
   }
   const ledger = { schema: 1, coreDir: path.resolve(coreDir), buildId: core.buildId, files };
-  fs.writeFileSync(path.join(world.install_dir, LEDGER), JSON.stringify(ledger, null, 2), "utf8");
+  writeLedger(world.install_dir, ledger);
   onLog(`RSDW: indexed ${files.length} unchanged core files for ${world.display_name}`);
   return ledger;
 }
@@ -151,7 +162,14 @@ async function refreshFork(coreDir, world, { onLog = () => {}, onProgress = () =
     if (previous?.sha256 === file.sha256) continue;
     const current = path.join(target, file.relative);
     const currentHash = fs.existsSync(current) && fs.statSync(current).isFile() ? await hash(current) : null;
-    if (currentHash && currentHash !== (previous?.sha256 || file.sha256)) conflicts.push(file.relative);
+    // A previous update attempt, a legacy hard-linked profile, or Steam itself
+    // may already have materialized the new Core bytes in this profile while
+    // its ledger still describes the prior build. That is not a user-modified
+    // base file and must not block the refresh; the staged ledger below adopts
+    // the verified new hash. Only content matching neither the old nor new Core
+    // version is a real conflict.
+    if (currentHash === file.sha256) continue;
+    if (currentHash && currentHash !== previous?.sha256) conflicts.push(file.relative);
     else changes.push({ kind: "copy", file });
   }
   for (const file of ledger.files) {
@@ -166,11 +184,7 @@ async function refreshFork(coreDir, world, { onLog = () => {}, onProgress = () =
     const coreBuild = detect.inspect(coreDir).buildId;
     if (ledger.buildId !== coreBuild || JSON.stringify(ledger.files) !== JSON.stringify(newFiles)) {
       const latestLedger = { schema: 1, coreDir: path.resolve(coreDir), buildId: coreBuild, files: newFiles };
-      const temporary = path.join(target, `${LEDGER}.${crypto.randomUUID()}.tmp`);
-      try {
-        fs.writeFileSync(temporary, JSON.stringify(latestLedger, null, 2), { encoding: "utf8", flag: "wx" });
-        fs.renameSync(temporary, path.join(target, LEDGER));
-      } finally { if (fs.existsSync(temporary)) fs.rmSync(temporary, { force: true }); }
+      writeLedger(target, latestLedger);
     }
     return { updated: false, changedFiles: 0, buildId: coreBuild };
   }
@@ -226,10 +240,18 @@ async function updateCore(coreDir, platform, { onLog = () => {} } = {}) {
     const steam = require("./steamcmd");
     const current = detect.inspect(coreDir);
     if (current.valid) {
+      const baselineErrors = [];
       for (const world of dbm.listWorlds()) {
         if (!managedFork(world, coreDir) || readLedger(world.install_dir)) continue;
         try { await captureBaseline(coreDir, world, { onLog }); }
-        catch (error) { onLog(`RSDW: ${world.display_name} needs a base-file review: ${error.message}`); }
+        catch (error) {
+          const message = `${world.display_name}: ${error.message}`;
+          baselineErrors.push(message);
+          onLog(`RSDW: baseline blocked for ${message}`);
+        }
+      }
+      if (baselineErrors.length) {
+        throw new Error(`Core update stopped before SteamCMD because ${baselineErrors.length} profile baseline${baselineErrors.length === 1 ? "" : "s"} could not be secured: ${baselineErrors.slice(0, 3).join("; ")}${baselineErrors.length > 3 ? ` (+${baselineErrors.length - 3} more)` : ""}`);
       }
     }
     await steam.ensureSteamCmd((line) => onLog(`SteamCMD: ${line}`));
@@ -302,7 +324,7 @@ async function forkInstall(templateDir, worldId, { includeSaved = false, onLog =
     const fork = detect.inspect(target);
     if (!fork.valid) throw new Error(`The private Server profile did not validate: ${fork.reason}`);
     const files = await coreFiles(source);
-    fs.writeFileSync(path.join(target, LEDGER), JSON.stringify({ schema: 1, coreDir: source, buildId: info.buildId, files }, null, 2), "utf8");
+    writeLedger(target, { schema: 1, coreDir: source, buildId: info.buildId, files });
     onLog(`Verified private server executable: ${fork.binary}`);
     return { installDir: target, platform: fork.platform, buildId: fork.buildId };
   } catch (error) {

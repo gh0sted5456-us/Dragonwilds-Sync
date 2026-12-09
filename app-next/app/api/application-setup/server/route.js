@@ -105,6 +105,10 @@ export async function POST(req) {
           onProgress: ({ worldName, completed, total, file }) => jobs.setProgress(jobId, Math.round(100 * completed / Math.max(1, total)), `RSDW: ${worldName} · ${completed}/${total} files · ${file}`),
         });
         log(`RSDW: ${refreshed.filter((item) => item.updated).length} profile(s) refreshed; ${refreshed.filter((item) => item.pending).length} running profile(s) pending; ${refreshed.filter((item) => item.error).length} need review.`);
+        const failed = refreshed.filter((item) => item.error);
+        if (failed.length) {
+          throw new Error(`${failed.length} Server profile${failed.length === 1 ? "" : "s"} could not be refreshed: ${failed.slice(0, 3).map((item) => item.error).join("; ")}${failed.length > 3 ? ` (+${failed.length - 3} more)` : ""}`);
+        }
         log(`Verified dedicated server: ${check.binary}`);
         log(`Installed build: ${check.buildId || result.buildId || "unknown"}`);
         jobs.finishJob(jobId, true, { installDir: check.installDir, buildId: check.buildId || result.buildId || null });

@@ -218,7 +218,7 @@ async function startWorldUnlocked(worldId) {
   // the profile lifecycle queue and before touching saves or mod loaders.
   const forks = require("./server-forks");
   const coreDir = dbm.getSetting("applicationSetup:serverDir", null);
-  if (coreDir && forks.managedFork(world, coreDir) && forks.readLedger(world.install_dir)) {
+  if (coreDir && forks.managedFork(world, coreDir)) {
     const result = await forks.refreshFork(coreDir, world, {
       onLog: (line) => pushLog(worldId, line),
       onProgress: ({ completed, total, file }) => pushLog(worldId, `RSDW core files ${completed}/${total}: ${file}`),

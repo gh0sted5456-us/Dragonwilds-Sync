@@ -1,0 +1,37 @@
+.sync-intro {
+  width:100vw;height:100vh;max-width:none;max-height:none;
+  overflow:hidden;background:#06080e;color:#feeaa1;
+}
+.sync-intro::backdrop {background:transparent}
+.intro-scene {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.54}
+.intro-enter {
+  position:relative;display:flex;width:100%;height:100%;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;outline:none;padding-bottom:5vh;
+  background:radial-gradient(ellipse at 50% 43%,#05070b52,#06080ede 85%),linear-gradient(0deg,#05070bb5,transparent);
+}
+.intro-art {width:min(65vw,79vh);height:33vh;display:grid;place-items:center;perspective:1000px;filter:drop-shadow(0 9px 28px #000a)}
+.intro-art>* {grid-area:1/1;width:100%;height:33vh;object-fit:contain;animation:intro-turn 8s infinite ease-in-out}
+.intro-art img {animation-delay:-4s}
+.intro-name {display:flex;gap:1.3em;align-items:center;margin-top:3vh;font:500 clamp(18px,3vh,32px) Georgia,serif;letter-spacing:.6em;text-indent:.6em;text-shadow:0 1px 10px #000}
+.intro-name::after,.intro-name::before {content:"";width:clamp(50px,8vw,135px);height:1px;background:linear-gradient(90deg,#e3c185,transparent)}
+.intro-name::before {transform:rotate(180deg)}
+.intro-prompt {position:absolute;bottom:12%;color:#e4e1d7;font-size:14px;letter-spacing:.04em}
+.intro-prompt kbd {display:inline-block;background:#ffe9b210;border:1px solid #e6c48988;border-bottom-width:3px;border-radius:6px;padding:4px 12px;color:#ffe6af;font:600 13px system-ui;margin-inline:5px}
+.intro-enter:is(:hover,:focus-visible) kbd{background:#ffe9b222}
+.sync-intro.leaving .intro-art{animation:intro-flight .58s cubic-bezier(.55,0,.85,.5) forwards}
+.sync-intro.leaving{animation:intro-fade .38s .26s both}
+.sync-intro.leaving .intro-art>*{animation-play-state:paused}
+@keyframes intro-turn{
+  0%,37%,100%{opacity:1;transform:rotateY(0) scale(1)}
+  49%,87%{opacity:0;transform:rotateY(82deg) scale(.88)}
+  88%{opacity:0;transform:rotateY(-82deg) scale(.88)}
+}
+@keyframes intro-flight{
+  18%{transform:translateY(2vh) scale(1.06)}
+  to{transform:translate(20vw,-65vh) rotate(12deg) scale(.25);opacity:0}
+}
+@keyframes intro-fade{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .sync-intro *, .sync-intro.leaving {animation:none!important}
+  .intro-art img{display:none}
+}

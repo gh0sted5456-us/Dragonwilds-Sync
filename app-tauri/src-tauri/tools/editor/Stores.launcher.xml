@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<launchers version="1">
+  <launcher name="Steam" destination="Mods">Choose the Steam edition.</launcher>
+  <launcher name="GOG" destination="Mods">Choose the GOG edition.</launcher>
+  <launcher name="Epic Games" destination="Content\Mods">Choose the Epic Games edition.</launcher>
+</launchers>

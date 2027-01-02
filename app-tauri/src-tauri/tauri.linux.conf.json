@@ -1,0 +1,17 @@
+{
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage"],
+    "category": "Game",
+    "shortDescription": "Mod Manager, World Manager & Sync Launcher for RuneScape: Dragonwilds",
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  }
+}

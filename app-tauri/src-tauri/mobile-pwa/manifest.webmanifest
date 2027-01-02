@@ -1,0 +1,17 @@
+{
+  "name": "Dragonwilds: Sync Companion",
+  "short_name": "DW Sync",
+  "description": "Pair with your PC, push downloaded mods, manage load order, and reply to Nexus & GitHub discussions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090a10",
+  "theme_color": "#090a10",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

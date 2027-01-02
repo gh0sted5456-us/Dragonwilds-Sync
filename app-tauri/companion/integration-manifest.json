@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "version": "3.0.0",
+  "source": "gh0sted5456-us/Dragonwilds-Sync",
+  "notes": "Zero-tick native C++ UE4SS DLL (RSDWSync/dlls/main.dll) for Dragonwilds: Sync game world status, in-game hotkey, and Settings Menu bridge.",
+  "files": {
+    "dlls/main.dll": {
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/companion/RSDWSync/dlls/main.dll",
+      "sha256": "17ce0aa4cbe4695b19d4424c96b869db3fc963021f95677493862435034890d8"
+    },
+    "ID.txt": {
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/companion/RSDWSync/ID.txt",
+      "sha256": "8ebc8b9b49623a830dae4bd923a90ccb7720cbf161fcd1d5ea6fe9f80e68c39c"
+    },
+    "modmenu.json": {
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/companion/RSDWSync/modmenu.json",
+      "sha256": "be10793f786df33712297a8e85fb400aa084635e160f8fc74a02edca0847c6e5"
+    },
+    "sm.json": {
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/companion/RSDWSync/sm.json",
+      "sha256": "16061aab5c8379881efbaf91579760e2d9eb03c8d4ebb937e1ad3639e62920c6"
+    },
+    "license-jonesing4space.txt": {
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/companion/RSDWSync/license-jonesing4space.txt",
+      "sha256": "60673c323d9770709194e28042306869106904263181e2de45b42a5cba693505"
+    }
+  }
+}

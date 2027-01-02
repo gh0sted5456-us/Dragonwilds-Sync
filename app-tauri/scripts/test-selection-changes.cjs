@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+const js=require("esbuild").buildSync({entryPoints:["src/lib/selectionChanges.ts"],platform:"node",format:"cjs",bundle:true,write:false}).outputFiles[0].text;
+const out={};
+new Function("module", js)(out);
+const {changesSince}=out.exports;
+const item=(modId,sortOrder,lane="ue4ss_mod",version="1")=>({modId,name:modId,folderName:modId,lane,version,sortOrder,isMaster:false});
+const row=r=>({modId:r.modId,enabled:true,sortOrder:r.sortOrder,modRecord:r});
+const before=[item("A",0),item("B",1),item("C",2,"runeschema_mod")];
+assert.deepEqual(changesSince(before.map(row),before),[]);
+assert.deepEqual(changesSince([item("D",0),item("A",2),item("B",3),item("C",0,"runeschema_mod")].map(row),before).map(c=>c.name),["D"]);
+assert.deepEqual(changesSince([item("B",1),item("A",2),before[2]].map(row),before).map(c=>c.action),["Order","Order"]);
+assert.deepEqual(changesSince([item("B",1,undefined,"2"),before[2]].map(row),before).map(c=>c.action),["Changed","No longer enabled"]);
+assert.equal(changesSince(before.map(row),null)[0].action,"Selected");
+console.log("Selection comparison passed for old manifests, loader order, insertion, removal and versions");

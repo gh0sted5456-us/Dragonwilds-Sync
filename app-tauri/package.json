@@ -1,0 +1,40 @@
+{
+  "name": "dragonwilds-launcher",
+  "private": true,
+  "version": "1.0.7",
+  "author": "J4S",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test scripts/mod-updates.test.mjs scripts/store-profiles.test.mjs scripts/installed-updates.test.mjs scripts/licenses.test.mjs scripts/mod-matcher.test.mjs scripts/builder-project.test.mjs scripts/mod-family-matcher.test.mjs scripts/smart-mod-groups.test.mjs scripts/load-order-sorter.test.mjs scripts/auto-update-policy.test.mjs scripts/report-mod.test.mjs scripts/rich-markup.test.mjs scripts/sync-manifest.test.mjs scripts/mod-page-templates.test.mjs scripts/author-extras-and-attribution.test.mjs scripts/unified-poller.test.mjs scripts/editor-history.test.mjs scripts/author-file-slots.test.mjs scripts/author-automation.test.mjs scripts/bug-triage.test.mjs scripts/ai-page-edits.test.mjs scripts/download-queue.test.mjs"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@tauri-apps/api": "^2.5.0",
+    "@tauri-apps/plugin-deep-link": "^2.2.1",
+    "@tauri-apps/plugin-dialog": "^2.2.1",
+    "@tauri-apps/plugin-opener": "^2.2.6",
+    "@types/qrcode": "^1.5.6",
+    "gifenc": "1.0.3",
+    "lucide-react": "^0.511.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@tauri-apps/cli": "^2.5.0",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

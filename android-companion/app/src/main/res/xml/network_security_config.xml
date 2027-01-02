@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext HTTP to the user's paired PC over local Wi-Fi LAN or Tailscale VPN -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

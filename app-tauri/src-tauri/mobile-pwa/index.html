@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#090a10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Dragonwilds: Sync Mobile</title>
+  <style>
+    :root {
+      --bg: #090a10; --panel: #13151e; --panel2: #191c28; --border: rgba(255,255,255,.09);
+      --text: #f4f4f5; --muted: #a1a1aa; --gold: #fbbf24; --gold-bg: rgba(251,191,36,.14);
+      --green: #34d399; --red: #fb7185; --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 14px; min-height: 100dvh; }
+    body { display: flex; flex-direction: column; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top)); background: rgba(9,10,16,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+    .brand span { color: var(--gold); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
+    .pill.ok { border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.12); color: var(--green); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    main { flex: 1; padding: 14px; max-width: 720px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .sub { color: var(--muted); font-size: 12px; margin: 0; line-height: 1.45; }
+    input, textarea, select { width: 100%; background: #0c0e15; border: 1px solid var(--border); border-radius: 11px; color: var(--text); padding: 10px 12px; font: inherit; font-size: 13.5px; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(251,191,36,.55); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; pointer-events: none; }
+    .btn.gold { background: var(--gold); color: #090a10; border-color: var(--gold); }
+    .btn.soft { background: var(--gold-bg); color: #fde68a; border-color: rgba(251,191,36,.35); }
+    .btn.danger { background: rgba(251,113,133,.14); color: #fecdd3; border-color: rgba(251,113,133,.35); }
+    .btn.sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item { background: #0c0e15; border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 600; font-size: 13.5px; word-break: break-word; }
+    .meta { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; background: rgba(255,255,255,.06); color: #d4d4d8; }
+    .tag.ok { background: rgba(52,211,153,.14); color: var(--green); }
+    .tag.warn { background: var(--gold-bg); color: var(--gold); }
+    .tag.err { background: rgba(251,113,133,.15); color: var(--red); }
+    .prog-wrap { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width .15s; }
+    .toast { position: fixed; left: 14px; right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; max-width: 680px; margin: 0 auto; background: #181b26; border: 1px solid rgba(251,191,36,.4); border-radius: 12px; padding: 11px 14px; font-size: 12.5px; box-shadow: 0 12px 32px rgba(0,0,0,.55); display: none; }
+    .toast.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(13,15,22,.96); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+    nav.bottom button { background: none; border: none; color: var(--muted); padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+    nav.bottom button.active { color: var(--gold); }
+    nav.bottom svg { width: 20px; height: 20px; stroke-width: 1.9; }
+    .hidden { display: none !important; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: #0c0e15; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .stat .k { font-size: 10.5px; color: var(--muted); }
+    .stat .v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .dropzone { border: 1.5px dashed rgba(251,191,36,.38); border-radius: 14px; padding: 20px 14px; text-align: center; background: rgba(251,191,36,.04); cursor: pointer; }
+    .thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #0c0e15; border: 1px solid var(--border); flex-shrink: 0; }
+    .mod-icon { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #141724; border: 1px solid var(--border); flex-shrink: 0; display: grid; place-items: center; color: var(--gold); font-weight: 700; font-size: 13px; overflow: hidden; }
+    .mod-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .switch { position: relative; width: 42px; height: 24px; border-radius: 99px; border: 1px solid var(--border); background: #232635; cursor: pointer; flex-shrink: 0; transition: background .15s, border-color .15s; padding: 0; }
+    .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #d4d4d8; transition: transform .15s, background .15s; }
+    .switch[aria-checked="true"] { background: rgba(52,211,153,.24); border-color: rgba(52,211,153,.55); }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--green); }
+    .alert-card { border-radius: 14px; border: 1px solid rgba(251,191,36,.32); background: rgba(251,191,36,.07); padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>
+      Dragonwilds: <span>Sync</span>
+    </div>
+    <div id="connPill" class="pill"><span class="dot"></span><span id="connText">Not paired</span></div>
+  </header>
+
+  <main>
+    <!-- PUSH TO PC TAB -->
+    <section id="tab-push" class="list">
+      <div class="card">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Push Downloaded Mod to PC
+        </h2>
+        <p class="sub">Pick a <b>.zip</b>, <b>.7z</b>, or <b>.rar</b> downloaded on your phone. Sync on your PC will receive it and open the installer immediately.</p>
+        <label class="dropzone" id="fileLabel">
+          <input id="fileInput" type="file" accept=".zip,.7z,.rar" class="hidden" />
+          <div style="font-weight:700;color:#fde68a;margin-bottom:4px">Tap to choose mod archive</div>
+          <div id="fileChosen" class="sub">Supports .zip, .7z, and .rar up to 1.5 GB</div>
+        </label>
+        <div id="uploadProgBox" class="hidden">
+          <div class="row" style="justify-content:space-between;margin-bottom:5px"><span id="uploadProgLabel" class="sub">Uploading…</span><b id="uploadProgPct" style="color:var(--gold)">0%</b></div>
+          <div class="prog-wrap"><div id="uploadProgBar" class="prog-bar"></div></div>
+        </div>
+        <button id="pushFileBtn" class="btn gold" disabled>Push Archive to PC</button>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Push Mod Link / NXM to PC
+        </h2>
+        <p class="sub">Paste or share a Nexus Mods, CurseForge, GitHub, <code>nxm://</code>, or <code>curseforge://</code> link to queue it on your PC.</p>
+        <input id="linkInput" type="url" placeholder="https://www.nexusmods.com/runescapedragonwilds/mods/…" />
+        <input id="linkNote" type="text" placeholder="Optional note (e.g. Install on Game Pass)" />
+        <button id="pushLinkBtn" class="btn soft">Send Link to PC</button>
+      </div>
+
+      <div class="card">
+        <div class="item-head">
+          <h2>Recent Pushes</h2>
+          <button class="btn sm" id="refreshInboxBtn">Refresh</button>
+        </div>
+        <div id="inboxList" class="list"><p class="sub">No files or links pushed yet.</p></div>
+      </div>
+    </section>
+
+    <!-- MY PC / LOAD ORDER TAB -->
+    <section id="tab-pc" class="list hidden">
+      <div id="alertsFeed" class="list hidden"></div>
+      <div class="card">
+        <div class="item-head">
+          <h2 id="pcTitle">Paired PC</h2>
+          <div class="row">
+            <button class="btn soft sm" id="checkUpdBtn">Check Updates</button>
+            <button class="btn sm" id="refreshPcBtn">Refresh</button>
+          </div>
+        </div>
+        <div class="grid2" id="pcStats">
+          <div class="stat"><div class="k">Storefront</div><div class="v" id="stStore">—</div></div>
+          <div class="stat"><div class="k">Active Profile</div><div class="v" id="stProfile">—</div></div>
+          <div class="stat"><div class="k">Core Frameworks</div><div class="v" id="stFw">—</div></div>
+          <div class="stat"><div class="k">RSSaves</div><div class="v" id="stRs">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Installed / Profile Mods (<span id="modCount">0</span>)</h2>
+        <input id="modFilter" type="search" placeholder="Filter PC mods by name, author, or loader…" />
+        <div id="pcModsList" class="list"><p class="sub">Pair with your PC to view &amp; manage your load order.</p></div>
+      </div>
+    </section>
+
+    <!-- REPLIES (NEXUS BUGS & GITHUB ISSUES) TAB -->
+    <section id="tab-replies" class="list hidden">
+      <div class="card">
+        <div class="item-head">
+          <h2>Nexus Bugs &amp; Boards</h2>
+          <button class="btn sm" id="refreshBoardsBtn">Refresh</button>
+        </div>
+        <p class="sub">Read &amp; reply to your authored Nexus Bug Reports directly, or jump to public mod Posts.</p>
+        <select id="authorModSelect"><option value="">Select one of your Nexus mods…</option></select>
+        <div id="bugsList" class="list"><p class="sub">Select a mod above to load open bug reports.</p></div>
+      </div>
+
+      <div class="card">
+        <h2>GitHub Discussions &amp; Issues</h2>
+        <p class="sub">Load and reply to issues on any GitHub mod repository (e.g. <code>gh0sted5456-us/Dragonwilds-Sync</code>).</p>
+        <div class="row">
+          <input id="ghRepoInput" style="flex:1" placeholder="owner/repo" />
+          <button class="btn soft sm" id="loadGhBtn">Load</button>
+        </div>
+        <div id="ghIssuesList" class="list"><p class="sub">Enter a GitHub repository to view &amp; reply to issues.</p></div>
+      </div>
+    </section>
+
+    <!-- BROWSE MODS TAB -->
+    <section id="tab-browse" class="list hidden">
+      <div class="card">
+        <h2>Browse Dragonwilds Mods</h2>
+        <div class="row">
+          <input id="browseQuery" style="flex:1" type="search" placeholder="Search Nexus & CurseForge…" />
+          <select id="browseSort" style="width:auto">
+            <option value="updated">Updated</option>
+            <option value="popular">Popular</option>
+            <option value="newest">Newest</option>
+          </select>
+          <button class="btn gold sm" id="browseBtn">Search</button>
+        </div>
+        <div id="browseList" class="list"><p class="sub">Search for any Dragonwilds mod and push it straight to your PC.</p></div>
+      </div>
+    </section>
+
+    <!-- PAIR & KEYS TAB -->
+    <section id="tab-pair" class="list hidden">
+      <div class="card">
+        <h2>Pair with Desktop PC</h2>
+        <p class="sub">In Desktop <b>Dragonwilds: Sync → Profile → Android Companion</b> (or <b>Settings → Multiplayer</b>), start the Mobile Bridge and scan the QR code or enter the host &amp; 6-digit PIN.</p>
+        <label class="sub">PC Address (LAN Wi-Fi or Tailscale 100.x.x.x IP)</label>
+        <input id="hostInput" placeholder="http://192.168.1.50:47892" />
+        <div class="grid2">
+          <div>
+            <label class="sub">6-Digit PIN</label>
+            <input id="pinInput" inputmode="numeric" maxlength="6" placeholder="123456" />
+          </div>
+          <div>
+            <label class="sub">Phone Name</label>
+            <input id="deviceNameInput" placeholder="My Android Phone" />
+          </div>
+        </div>
+        <input id="tokenInput" placeholder="Pairing token (auto-filled from QR scan)" />
+        <div class="row">
+          <button class="btn gold" id="pairBtn" style="flex:1">Pair &amp; Sync Keys</button>
+          <button class="btn hidden" id="scanQrBtn">Scan QR</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Synced API Keys on Phone</h2>
+        <p class="sub">When enabled during pairing, your Nexus, CurseForge &amp; GitHub keys sync securely to this device.</p>
+        <div id="keysSummary" class="list"><p class="sub">No keys synced yet.</p></div>
+        <div class="row">
+          <button class="btn sm danger" id="unpairBtn">Unpair &amp; Wipe Local Keys</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"><span id="toastMsg"></span><button class="btn sm" onclick="hideToast()">OK</button></div>
+
+  <nav class="bottom" aria-label="Navigation">
+    <button data-tab="push" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Push
+    </button>
+    <button data-tab="pc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      My PC
+    </button>
+    <button data-tab="replies">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Replies
+    </button>
+    <button data-tab="browse">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Browse
+    </button>
+    <button data-tab="pair">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M3 14h7v7H3z"/></svg>
+      Pair
+    </button>
+  </nav>
+
+  <script>
+    const STORE_KEY = 'dws_mobile_state_v1';
+    const KEYS_STORE = 'dws_mobile_keys_v1';
+    const nativeBridge = window.DragonwildsAndroid || null;
+    let state = { host: location.protocol.startsWith('http') ? location.origin : '', bearer: '', pcName: '', deviceName: 'Android Phone' };
+    let syncedKeys = {};
+    let cachedMods = [];
+
+    function loadState() {
+      try {
+        const raw = nativeBridge?.getSecure?.(STORE_KEY) || localStorage.getItem(STORE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+        const kraw = nativeBridge?.getSecure?.(KEYS_STORE) || localStorage.getItem(KEYS_STORE);
+        if (kraw) syncedKeys = JSON.parse(kraw);
+      } catch {}
+    }
+    function saveState() {
+      const s = JSON.stringify(state);
+      const k = JSON.stringify(syncedKeys);
+      try {
+        if (nativeBridge?.setSecure) {
+          nativeBridge.setSecure(STORE_KEY, s);
+          nativeBridge.setSecure(KEYS_STORE, k);
+        } else {
+          localStorage.setItem(STORE_KEY, s);
+          localStorage.setItem(KEYS_STORE, k);
+        }
+      } catch {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(hideToast, 4500);
+    }
+    function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function fmtBytes(n) {
+      if (!n) return '0 B';
+      const u = ['B','KB','MB','GB']; let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+      return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+    }
+
+    async function apiFetch(path, opts = {}) {
+      if (!state.host) throw new Error('Set PC host & pair first.');
+      const headers = new Headers(opts.headers || {});
+      if (state.bearer) headers.set('Authorization', 'Bearer ' + state.bearer);
+      const res = await fetch(state.host.replace(/\/+$/, '') + path, { ...opts, headers });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      if (!res.ok) throw new Error((data && data.error) || text || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function updateHeader() {
+      const pill = document.getElementById('connPill');
+      const txt = document.getElementById('connText');
+      if (state.bearer) {
+        pill.classList.add('ok');
+        txt.textContent = state.pcName || 'Paired';
+      } else {
+        pill.classList.remove('ok');
+        txt.textContent = 'Not paired';
+      }
+      document.getElementById('hostInput').value = state.host || '';
+      document.getElementById('deviceNameInput').value = state.deviceName || 'Android Phone';
+      const keysEl = document.getElementById('keysSummary');
+      const entries = [
+        ['Nexus Mods API Key', Boolean(syncedKeys.nexusApiKey)],
+        ['CurseForge API Key', Boolean(syncedKeys.curseforgeApiKey)],
+        ['CurseForge Author Token', Boolean(syncedKeys.curseforgeAuthorToken)],
+        ['GitHub PAT', Boolean(syncedKeys.githubToken)],
+      ];
+      keysEl.innerHTML = entries.map(([label, ok]) =>
+        `<div class="item"><div class="item-head"><span class="item-title">${label}</span><span class="tag ${ok ? 'ok' : ''}">${ok ? 'Synced' : 'Not copied'}</span></div></div>`
+      ).join('');
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + id));
+      document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      if (id === 'pc' && state.bearer) void refreshPc();
+      if (id === 'push' && state.bearer) void refreshInbox();
+      if (id === 'replies' && state.bearer) void refreshAuthorMods();
+    }
+    document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // File Push
+    const fileInput = document.getElementById('fileInput');
+    const pushFileBtn = document.getElementById('pushFileBtn');
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files[0];
+      document.getElementById('fileChosen').textContent = f ? `${f.name} (${fmtBytes(f.size)})` : 'Supports .zip, .7z, and .rar up to 1.5 GB';
+      pushFileBtn.disabled = !f;
+    });
+    pushFileBtn.addEventListener('click', () => {
+      const f = fileInput.files[0];
+      if (!f) return;
+      if (!state.bearer) { toast('Pair with your PC first.'); switchTab('pair'); return; }
+      const box = document.getElementById('uploadProgBox');
+      const bar = document.getElementById('uploadProgBar');
+      const pct = document.getElementById('uploadProgPct');
+      const lbl = document.getElementById('uploadProgLabel');
+      box.classList.remove('hidden');
+      pushFileBtn.disabled = true;
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', state.host.replace(/\/+$/, '') + '/api/v1/push/file');
+      xhr.setRequestHeader('Authorization', 'Bearer ' + state.bearer);
+      xhr.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const p = Math.round((e.loaded / e.total) * 100);
+          bar.style.width = p + '%'; pct.textContent = p + '%';
+          lbl.textContent = `Sending ${fmtBytes(e.loaded)} / ${fmtBytes(e.total)}…`;
+        }
+      };
+      xhr.onload = () => {
+        pushFileBtn.disabled = false;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          bar.style.width = '100%'; pct.textContent = '100%';
+          lbl.textContent = 'Sent to PC!';
+          toast(`Pushed "${f.name}" to PC — review in Dragonwilds: Sync.`);
+          fileInput.value = ''; document.getElementById('fileChosen').textContent = 'Supports .zip, .7z, and .rar up to 1.5 GB';
+          pushFileBtn.disabled = true;
+          void refreshInbox();
+        } else {
+          toast('Push failed: ' + (xhr.responseText || xhr.status));
+        }
+      };
+      xhr.onerror = () => { pushFileBtn.disabled = false; toast('Network error pushing file to PC.'); };
+      xhr.send(f);
+    });
+
+    // Link Push
+    document.getElementById('pushLinkBtn').addEventListener('click', async () => {
+      const url = document.getElementById('linkInput').value.trim();
+      const note = document.getElementById('linkNote').value.trim();
+      if (!url) return;
+      try {
+        const res = await apiFetch('/api/v1/push/link', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, note })
+        });
+        toast(res.message || 'Sent link to PC!');
+        document.getElementById('linkInput').value = '';
+        document.getElementById('linkNote').value = '';
+        void refreshInbox();
+      } catch (e) { toast(String(e.message || e)); }
+    });
+
+    async function refreshInbox() {
+      const el = document.getElementById('inboxList');
+      try {
+        const rows = await apiFetch('/api/v1/inbox');
+        if (!rows.length) { el.innerHTML = '<p class="sub">No files or links pushed yet.</p>'; return; }
+        el.innerHTML = rows.slice(0, 15).map(r =>
+          `<div class="item"><div class="item-head"><span class="item-title">${esc(r.label)}</span><span class="tag ${r.kind==='file'?'ok':'warn'}">${esc(r.kind)}</span></div><div class="meta"><span>${esc(r.deviceName)}</span><span>·</span><span>${esc(r.receivedAt.slice(0,19).replace('T',' '))}</span>${r.sizeBytes ? `<span>· ${fmtBytes(r.sizeBytes)}</span>` : ''}</div></div>`
+        ).join('');
+      } catch (e) { el.innerHTML = `<p class="sub">${esc(e.message || e)}</p>`; }
+    }
+    document.getElementById('refreshInboxBtn').addEventListener('click', () => void refreshInbox());
+    window.refreshInbox = refreshInbox;
+
+    // PC Status, Alerts, Cached Mod Icons & Minor Mod Management
+    const iconCacheMem = new Map();
+    async function loadCachedModIcon(modId, imgEl) {
+      if (!imgEl || !state.bearer || !state.host) return;
+      if (iconCacheMem.has(modId)) {
+        imgEl.src = iconCacheMem.get(modId);
+        imgEl.style.display = 'block';
+        return;
+      }
+      const nativeHit = nativeBridge?.getCachedIcon?.(modId);
+      if (nativeHit) {
+        iconCacheMem.set(modId, nativeHit);
+        imgEl.src = nativeHit;
+        imgEl.style.display = 'block';
+        return;
+      }
+      try {
+        const res = await fetch(state.host.replace(/\/+$/, '') + '/api/v1/mods/icon/' + encodeURIComponent(modId), {
+          headers: { Authorization: 'Bearer ' + state.bearer }
+        });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+          if (!dataUrl) return;
+          iconCacheMem.set(modId, dataUrl);
+          try { nativeBridge?.cacheIcon?.(modId, dataUrl); } catch {}
+          imgEl.src = dataUrl;
+          imgEl.style.display = 'block';
+        };
+        reader.readAsDataURL(blob);
+      } catch {}
+    }
+
+    async function refreshAlerts() {
+      const box = document.getElementById('alertsFeed');
+      try {
+        const data = await apiFetch('/api/v1/events?since=0');
+        const events = (data && data.events) || [];
+        if (!events.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        box.classList.remove('hidden');
+        const badgeLabel = { mod_update: 'Mod Update', game_patch: 'Game Update', server_push: 'Server Push', board_activity: 'Board Activity' };
+        box.innerHTML = events.slice(0, 4).map(ev => `
+          <div class="alert-card">
+            <div class="item-head">
+              <span class="tag warn">${esc(badgeLabel[ev.kind] || ev.kind)}</span>
+              <span class="sub">${esc((ev.createdAt || '').slice(11, 16))}</span>
+            </div>
+            <div class="item-title">${esc(ev.title)}</div>
+            <div class="sub">${esc(ev.detail)}</div>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    async function refreshPc() {
+      try {
+        const [st, mods] = await Promise.all([apiFetch('/api/v1/status'), apiFetch('/api/v1/mods'), refreshAlerts()]);
+        document.getElementById('pcTitle').textContent = st.computerName || 'Paired PC';
+        document.getElementById('stStore').textContent = st.activeStorefront || '—';
+        document.getElementById('stProfile').textContent = st.activeProfile || 'As installed';
+        document.getElementById('stFw').textContent = st.frameworksSummary || '—';
+        document.getElementById('stRs').textContent = st.rssavesSummary || 'Not detected';
+        cachedMods = mods || [];
+        renderMods();
+      } catch (e) { toast(String(e.message || e)); }
+    }
+    window.togglePcMod = async (modId, nextEnabled, btnEl) => {
+      if (btnEl) btnEl.disabled = true;
+      try {
+        await apiFetch('/api/v1/mods/toggle', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ modId, enabled: nextEnabled })
+        });
+        const target = cachedMods.find(m => m.id === modId);
+        if (target) target.enabled = nextEnabled;
+        renderMods();
+        toast(`${nextEnabled ? 'Enabled' : 'Disabled'} ${target ? target.name : 'mod'} on PC.`);
+      } catch (e) { toast(String(e.message || e)); }
+      finally { if (btnEl) btnEl.disabled = false; }
+    };
+    function renderMods() {
+      const q = document.getElementById('modFilter').value.trim().toLowerCase();
+      const rows = cachedMods.filter(m => !q || [m.name, m.author, m.lane, m.version].join(' ').toLowerCase().includes(q));
+      document.getElementById('modCount').textContent = String(rows.length);
+      const el = document.getElementById('pcModsList');
+      if (!rows.length) { el.innerHTML = '<p class="sub">No matching mods.</p>'; return; }
+      el.innerHTML = rows.map(m => {
+        const initials = (m.name || 'M').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'M';
+        return `
+        <div class="item">
+          <div class="row" style="align-items:center;flex-wrap:nowrap">
+            <div class="mod-icon">
+              ${m.hasIcon ? `<img data-icon-mod="${esc(m.id)}" alt="" style="display:none" />` : ''}
+              <span class="mod-initials">${esc(initials)}</span>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="item-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.name)}</div>
+              <div class="meta"><span>${esc(m.lane)}</span>${m.version?`<span>· v${esc(m.version)}</span>`:''}${m.author?`<span>· ${esc(m.author)}</span>`:''}</div>
+            </div>
+            ${m.canToggle ? `<button class="switch" role="switch" aria-checked="${m.enabled?'true':'false'}" aria-label="Toggle ${esc(m.name)}" onclick="togglePcMod('${esc(m.id)}',${!m.enabled},this)"></button>` : `<span class="tag ${m.enabled?'ok':''}">${m.enabled?'On':'Off'}</span>`}
+          </div>
+        </div>`;
+      }).join('');
+      el.querySelectorAll('img[data-icon-mod]').forEach(img => {
+        const mid = img.getAttribute('data-icon-mod');
+        if (!mid) return;
+        img.addEventListener('load', () => {
+          const sib = img.parentElement?.querySelector('.mod-initials');
+          if (sib) sib.style.display = 'none';
+        });
+        void loadCachedModIcon(mid, img);
+      });
+    }
+    document.getElementById('modFilter').addEventListener('input', renderMods);
+    document.getElementById('refreshPcBtn').addEventListener('click', () => void refreshPc());
+    document.getElementById('checkUpdBtn').addEventListener('click', async () => {
+      try {
+        const r = await apiFetch('/api/v1/mods/check-updates', { method: 'POST' });
+        toast(r.message || 'Triggered update check on PC!');
+        setTimeout(() => void refreshAlerts(), 3000);
+      } catch (e) { toast(String(e.message || e)); }
+    });
+    window.openDragonwildsTab = (tab) => { if (['push','pc','replies','browse','pair'].includes(tab)) switchTab(tab); };
+
+    // Replies: Authored Nexus Mods & Bugs
+    async function refreshAuthorMods() {
+      const sel = document.getElementById('authorModSelect');
+      try {
+        const mods = await apiFetch('/api/v1/author/mods');
+        sel.innerHTML = '<option value="">Select one of your Nexus mods…</option>' + mods.map(m =>
+          `<option value="${esc(m.v3Id)}" data-modid="${m.modId}">${esc(m.name)} (NX #${m.modId}${m.openBugCount ? ' · ' + m.openBugCount + ' bugs' : ''})</option>`
+        ).join('');
+      } catch (e) {
+        sel.innerHTML = `<option value="">${esc(e.message || 'Connect Nexus key on PC')}</option>`;
+      }
+    }
+    async function loadBugs() {
+      const v3Id = document.getElementById('authorModSelect').value;
+      const el = document.getElementById('bugsList');
+      if (!v3Id) { el.innerHTML = '<p class="sub">Select a mod above to load bug reports.</p>'; return; }
+      el.innerHTML = '<p class="sub">Loading bug reports…</p>';
+      try {
+        const bugs = await apiFetch('/api/v1/author/bugs?v3ModId=' + encodeURIComponent(v3Id));
+        if (!bugs.length) { el.innerHTML = '<p class="sub">No open bug reports for this mod.</p>'; return; }
+        el.innerHTML = bugs.map(b => `
+          <div class="item">
+            <div class="item-head"><span class="item-title">${esc(b.title)}</span><span class="tag warn">${esc(b.status)}</span></div>
+            <div class="meta"><span>By ${esc(b.reporter)}</span><span>· ${b.replyCount} replies</span></div>
+            <p class="sub">${esc((b.description || '').slice(0, 260))}</p>
+            <textarea id="reply-${esc(b.id)}" rows="2" placeholder="Write a reply…"></textarea>
+            <div class="row">
+              <button class="btn gold sm" onclick="replyBug('${esc(b.id)}')">Send Reply</button>
+              <button class="btn sm" onclick="markBugStatus('${esc(b.id)}','investigating')">Investigating</button>
+              <button class="btn sm" onclick="markBugStatus('${esc(b.id)}','fixed')">Mark Fixed</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) { el.innerHTML = `<p class="sub">${esc(e.message || e)}</p>`; }
+    }
+    window.replyBug = async (bugId) => {
+      const ta = document.getElementById('reply-' + bugId);
+      const content = ta?.value?.trim();
+      if (!content) return;
+      try {
+        await apiFetch('/api/v1/author/bugs/reply', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bugId, content }) });
+        ta.value = '';
+        toast('Reply posted to Nexus bug report!');
+        void loadBugs();
+      } catch (e) { toast(String(e.message || e)); }
+    };
+    window.markBugStatus = async (bugId, status) => {
+      try {
+        await apiFetch('/api/v1/author/bugs/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bugId, status }) });
+        toast('Updated bug status to ' + status);
+        void loadBugs();
+      } catch (e) { toast(String(e.message || e)); }
+    };
+    document.getElementById('authorModSelect').addEventListener('change', () => void loadBugs());
+    document.getElementById('refreshBoardsBtn').addEventListener('click', () => { void refreshAuthorMods(); void loadBugs(); });
+
+    // Replies: GitHub Issues
+    async function loadGhIssues() {
+      const repo = document.getElementById('ghRepoInput').value.trim();
+      const el = document.getElementById('ghIssuesList');
+      if (!repo.includes('/')) { toast('Enter owner/repo'); return; }
+      el.innerHTML = '<p class="sub">Loading GitHub issues…</p>';
+      try {
+        const list = await apiFetch('/api/v1/github/issues?repo=' + encodeURIComponent(repo));
+        if (!list.length) { el.innerHTML = '<p class="sub">No open issues found.</p>'; return; }
+        el.innerHTML = list.map(it => `
+          <div class="item">
+            <div class="item-head"><span class="item-title">#${it.number} ${esc(it.title)}</span><span class="tag">${it.comments} replies</span></div>
+            <div class="meta"><span>By ${esc(it.author)}</span><span>· ${esc((it.updatedAt||'').slice(0,10))}</span></div>
+            <textarea id="ghrep-${it.number}" rows="2" placeholder="Reply to GitHub issue #${it.number}…"></textarea>
+            <div class="row">
+              <button class="btn gold sm" onclick="replyGh('${esc(repo)}',${it.number})">Post Comment</button>
+              <a class="btn sm" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener">Open</a>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) { el.innerHTML = `<p class="sub">${esc(e.message || e)}</p>`; }
+    }
+    window.replyGh = async (repo, issueNumber) => {
+      const ta = document.getElementById('ghrep-' + issueNumber);
+      const body = ta?.value?.trim();
+      if (!body) return;
+      try {
+        await apiFetch('/api/v1/github/reply', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ repo, issueNumber, body }) });
+        ta.value = '';
+        toast(`Posted reply on ${repo}#${issueNumber}!`);
+        void loadGhIssues();
+      } catch (e) { toast(String(e.message || e)); }
+    };
+    document.getElementById('loadGhBtn').addEventListener('click', () => void loadGhIssues());
+
+    // Browse Mods
+    async function runBrowse() {
+      const q = document.getElementById('browseQuery').value.trim();
+      const sort = document.getElementById('browseSort').value;
+      const el = document.getElementById('browseList');
+      el.innerHTML = '<p class="sub">Searching Dragonwilds mods…</p>';
+      try {
+        const list = await apiFetch(`/api/v1/browse?q=${encodeURIComponent(q)}&sort=${encodeURIComponent(sort)}`);
+        if (!list.length) { el.innerHTML = '<p class="sub">No mods found.</p>'; return; }
+        el.innerHTML = list.slice(0, 20).map(m => `
+          <div class="item">
+            <div class="row" style="align-items:flex-start">
+              ${m.pictureUrl ? `<img class="thumb" src="${esc(m.pictureUrl)}" alt="" loading="lazy" />` : ''}
+              <div style="flex:1;min-width:0">
+                <div class="item-title">${esc(m.name)}</div>
+                <div class="meta"><span>By ${esc(m.author || 'Unknown')}</span><span>· v${esc(m.version || '?')}</span></div>
+                <p class="sub" style="margin-top:4px">${esc((m.summary || '').slice(0, 120))}</p>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn soft sm" onclick="pushModUrl('${esc(m.pageUrl)}','${esc(m.name)}')">Push to PC</button>
+              <a class="btn sm" href="${esc(m.pageUrl)}" target="_blank" rel="noopener">Open Page</a>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) { el.innerHTML = `<p class="sub">${esc(e.message || e)}</p>`; }
+    }
+    window.pushModUrl = async (url, label) => {
+      try {
+        await apiFetch('/api/v1/push/link', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url, note: label }) });
+        toast(`Pushed "${label}" to your PC inbox!`);
+      } catch (e) { toast(String(e.message || e)); }
+    };
+    document.getElementById('browseBtn').addEventListener('click', () => void runBrowse());
+
+    // Pairing
+    async function doPair() {
+      const host = document.getElementById('hostInput').value.trim().replace(/\/+$/, '');
+      const pin = document.getElementById('pinInput').value.trim();
+      const pairingToken = document.getElementById('tokenInput').value.trim();
+      const deviceName = document.getElementById('deviceNameInput').value.trim() || 'Android Phone';
+      if (!host || !pin || !pairingToken) { toast('Enter host, PIN, and pairing token (or scan QR).'); return; }
+      try {
+        const res = await fetch(host + '/api/v1/pair', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pairingToken, pin, deviceName, platform: nativeBridge ? 'android-apk' : 'android-pwa' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        state = { host, bearer: data.bearerToken, pcName: data.pcName, deviceName };
+        if (data.keys) syncedKeys = data.keys;
+        saveState();
+        updateHeader();
+        toast(`Paired with ${data.pcName}!${data.keys ? ' API keys synced securely.' : ''}`);
+        switchTab('push');
+      } catch (e) { toast('Pairing failed: ' + (e.message || e)); }
+    }
+    document.getElementById('pairBtn').addEventListener('click', () => void doPair());
+    document.getElementById('unpairBtn').addEventListener('click', () => {
+      state.bearer = ''; state.pcName = ''; syncedKeys = {};
+      saveState(); updateHeader(); toast('Unpaired and wiped local keys.');
+    });
+
+    // Native Android Share / QR callbacks
+    window.onDragonwildsQrScanned = (raw) => {
+      try {
+        const u = new URL(raw);
+        document.getElementById('hostInput').value = u.origin;
+        if (u.searchParams.get('pair')) document.getElementById('tokenInput').value = u.searchParams.get('pair');
+        if (u.searchParams.get('pin')) document.getElementById('pinInput').value = u.searchParams.get('pin');
+        switchTab('pair');
+        void doPair();
+      } catch { toast('Unrecognized QR code.'); }
+    };
+    window.onDragonwildsSharedUrl = (url) => {
+      switchTab('push');
+      document.getElementById('linkInput').value = url;
+      toast('Shared link ready — tap Send Link to PC!');
+    };
+
+    // Init
+    loadState();
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('pair') && qs.get('pin')) {
+      document.getElementById('tokenInput').value = qs.get('pair');
+      document.getElementById('pinInput').value = qs.get('pin');
+      if (location.protocol.startsWith('http')) state.host = location.origin;
+      updateHeader();
+      switchTab('pair');
+    } else {
+      updateHeader();
+      if (!state.bearer) switchTab('pair');
+      else void refreshInbox();
+    }
+    if (nativeBridge?.openQrScanner) {
+      const scanBtn = document.getElementById('scanQrBtn');
+      scanBtn.classList.remove('hidden');
+      scanBtn.addEventListener('click', () => nativeBridge.openQrScanner());
+    }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

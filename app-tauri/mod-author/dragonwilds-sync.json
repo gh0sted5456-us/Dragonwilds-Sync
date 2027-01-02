@@ -1,0 +1,25 @@
+{
+  "$schema": "./dragonwilds-sync.schema.json",
+  "schema": "Dragonwilds.Sync.Save.v1",
+  "modId": "example.camp-kit",
+  "name": "Example Camp Kit",
+  "version": "1.0.0",
+  "saveIds": {
+    "Item": [
+      "example_lantern",
+      "example_lamp_oil"
+    ],
+    "Recipe": [
+      "example_lantern_recipe"
+    ],
+    "Building": [
+      "example_lantern_post"
+    ],
+    "Journal": [
+      "example_camp_guide"
+    ],
+    "Section": [
+      "example.camp-kit"
+    ]
+  }
+}

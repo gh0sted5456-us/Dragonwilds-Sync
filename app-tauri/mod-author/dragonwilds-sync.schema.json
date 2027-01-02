@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dragonwilds Sync save identifiers v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "modId",
+    "name",
+    "version",
+    "saveIds"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "schema": {
+      "const": "Dragonwilds.Sync.Save.v1"
+    },
+    "modId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,96}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 100
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 64
+    },
+    "saveIds": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "Item",
+          "Recipe",
+          "Building",
+          "Spell",
+          "Skill",
+          "Prayer",
+          "Quest",
+          "Location",
+          "Journal",
+          "Mount",
+          "Section",
+          "Appearance"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16384,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/#-]{1,192}$"
+        }
+      }
+    }
+  }
+}

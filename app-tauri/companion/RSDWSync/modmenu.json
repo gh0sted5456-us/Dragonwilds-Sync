@@ -1,0 +1,28 @@
+{
+  "id": "RSDWSync",
+  "author": "J4S",
+  "name": "Dragonwilds: Sync",
+  "version": "3.0.0",
+  "description": "Zero-tick native C++ UE4SS mod for local crash context, player stats, and achievements.",
+  "runsOn": "yours",
+  "settings": [
+    {
+      "type": "toggle",
+      "key": "reportCrashContext",
+      "label": "Crash Report Context",
+      "default": true
+    },
+    {
+      "type": "toggle",
+      "key": "reportPlayerStats",
+      "label": "Player Stats & World Presence",
+      "default": true
+    },
+    {
+      "type": "toggle",
+      "key": "reportAchievements",
+      "label": "Achievements & Milestones",
+      "default": true
+    }
+  ]
+}

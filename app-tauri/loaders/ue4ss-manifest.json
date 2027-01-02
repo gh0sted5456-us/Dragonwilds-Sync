@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "version": "4.0.0",
+  "source": "gh0sted5456-us/Dragonwilds-Sync",
+  "notes": "Curated, clean UE4SS builds for RuneScape: Dragonwilds (Steam/Epic Win64, Game Pass WinGDK with signatures, and Dedicated Server with version.dll proxy).",
+  "annotations": {
+    "nexusGamePassModId": 935,
+    "nexusGamePassUrl": "https://www.nexusmods.com/runescapedragonwilds/mods/935",
+    "nexusSteamModId": 4,
+    "nexusSteamUrl": "https://www.nexusmods.com/runescapedragonwilds/mods/4",
+    "officialUe4ssGithub": "https://github.com/UE4SS-RE/RE-UE4SS"
+  },
+  "packages": {
+    "steam": {
+      "file": "UE4SS-4.0.0-Steam.zip",
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/loaders/UE4SS-4.0.0-Steam.zip",
+      "sha256": "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45"
+    },
+    "gamepass": {
+      "file": "UE4SS-4.0.0-GamePass.zip",
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/loaders/UE4SS-4.0.0-GamePass.zip",
+      "sha256": "a878ba7e4477be30d16c72a4bb8f1b903fed6bab1e62423f8bef31f0880845b5"
+    },
+    "server": {
+      "file": "UE4SS-4.0.0-Steam.zip",
+      "url": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/loaders/UE4SS-4.0.0-Steam.zip",
+      "sha256": "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45",
+      "proxyFile": "UE4SS-server-version.zip",
+      "proxyUrl": "https://raw.githubusercontent.com/gh0sted5456-us/Dragonwilds-Sync/main/app-tauri/loaders/UE4SS-server-version.zip",
+      "proxySha256": "95221a24a38f89e41fec349ecb68e2a6689e676597709577cb63b31f39e38d09"
+    }
+  }
+}

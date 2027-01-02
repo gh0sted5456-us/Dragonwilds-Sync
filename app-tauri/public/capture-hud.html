@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dragonwilds: Sync</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;align-items:center;gap:12px;height:100vh;padding:0 14px;background:#111217;color:#f4f4f5;border:1px solid #38383f;font:13px "Segoe UI",sans-serif}
+img{width:32px;height:32px}
+strong{display:flex;align-items:center;gap:8px;color:#fee6a0;font-weight:600;font-variant-numeric:tabular-nums}
+small{display:block;margin-top:3px;color:#c1c1cc;font-size:12px}
+.record strong:before{content:"";width:8px;height:8px;border-radius:50%;background:#fa6666}
+</style></head>
+<body><img alt="" src="/dragonwilds-sync.svg"><div><strong>Dragonwilds: Sync</strong><small>Capture saved to your library</small></div>
+<script>
+const label=document.querySelector("strong"),hint=document.querySelector("small");
+const kind=window.captureKind;
+if(kind==="session"){
+ const start=Date.now()-window.seconds*1000;
+ const pad=n=>String(n).padStart(2,"0");
+ function tick(){const t=Math.floor((Date.now()-start)/1000);label.textContent="Dragonwilds: Sync   ·   "+pad(Math.floor(t/60))+":"+pad(t%60)}
+ tick();setInterval(tick,1000);
+ hint.textContent="Ctrl + Shift   ·   F2 Menu   ·   F3 Hide HUD";
+ if(window.shortcuts){
+   const keys=document.createElement("small");keys.textContent="Ctrl + Shift   ·   F10 Screenshot   ·   F11 Video";hint.after(keys);
+ }
+}else if(kind==="record"){
+ document.body.className="record";
+ hint.textContent="Ctrl + Shift + F11 to stop";
+ const start=Date.now(),pad=n=>String(n).padStart(2,"0");
+ function tick(){const sec=Math.floor((Date.now()-start)/1000);label.textContent="Recording   "+pad(Math.floor(sec/60))+":"+pad(sec%60)}
+ tick();setInterval(tick,500);
+}else if(kind==="error"){
+ label.textContent="Capture failed";hint.textContent="Open Sync for details";
+}else if(kind==="video"||kind==="photo"){
+ label.textContent=kind==="photo"?"Screenshot saved":"Recording saved";
+ hint.textContent=kind==="video"?"Trim or make a GIF in Captures":"View in Captures";
+}
+</script></body></html>

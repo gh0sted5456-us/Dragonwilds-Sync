@@ -1,0 +1,90 @@
+
+/* Keep focus visible even when WebView2 treats gamepad input as a click. */
+.pad-focus :focus:not(dialog):not([tabindex="-1"]) {
+  outline: 2px solid #f6ce78 !important;
+  outline-offset: -2px;
+  scroll-margin: 8px;
+}
+body:has(.pad-hints) .fixed.bottom-4 { bottom:44px; }
+.pad-hints {
+  display: flex; flex: none; gap: clamp(12px, 2.5vw, 36px); justify-content: center; align-items: center;
+  padding: 6px 8px; border-top: 1px solid #ffffff14;
+  background: #0c0e14; color: #ceced5; font-size: 12px;
+}
+.pad-hints kbd {
+  display: inline-block; margin-right: 4px; min-width: 20px; text-align: center; padding: 1px 5px;
+  border: 1px solid #ebce8c38; border-radius: 6px; background: #f6c86e0d;
+  font-weight:600; line-height:16px; font-family: inherit; color: #ffe2a1;
+}
+.pad-keyboard {
+  margin:auto; width:min(94vw,42rem); padding:16px; color:#eeeef1;
+  border:1px solid #ffffff25; border-radius:14px; background:#14151b;
+}
+.pad-keyboard::backdrop { background:#06070bc9; }
+.pad-keyboard button { border-radius:7px; padding:9px; background:#ffffff0e; min-height:42px; font-size:15px; }
+.pad-keyboard button:hover,.pad-keyboard button[aria-pressed="true"] { background:#ffcf7226; }
+.pad-options {
+  margin: auto; width: min(90vw,28rem); max-height: 76vh; border-radius: 14px;
+  border: 1px solid #ffffff26; background: #14151b; padding: 8px; color: #eeeef1;
+}
+.pad-options::backdrop { background:#07070bc9; }
+.pad-options button { display:block; width:100%; text-align:left; padding:10px 14px; font-size:14px; border-radius:8px; }
+.pad-options button:hover { background:#ffffff0d; }
+.pad-options [aria-pressed="true"] { color:#ffdd92; background:#e9bd561a; }
+
+.handheld .launcher-content { padding: 14px 18px 20px; scroll-padding: 12px; }
+.handheld .launcher-content > :is(.space-y-4,.space-y-5) > :not(:last-child) { margin-block-end: 12px; }
+.handheld .launcher-topbar, .handheld aside > [data-tauri-drag-region] { height: 50px; background-color:#0c0d13e6; }
+.handheld .launcher-topbar { padding-left: 12px; gap: 8px; }
+.handheld .launcher-topbar :is(button,select) { min-height: 34px; font-size: 13px; }
+.handheld .launcher-topbar button { min-width:34px; }
+.handheld aside[data-compact="true"] { width: 78px; }
+.handheld aside[data-compact="true"] > [data-tauri-drag-region] { gap:4px; padding:0; }
+.handheld aside > [data-tauri-drag-region] button { min-width: 30px; min-height: 34px; justify-content:center; }
+.handheld aside nav { padding: 8px; gap: 6px; }
+.handheld aside nav > div:first-child > div { padding-block: 5px; }
+.handheld aside nav > div:last-child { padding-top: 6px; }
+.handheld aside[data-compact="true"] nav button { padding: 6px 2px; min-height: 46px; }
+.handheld aside[data-compact="true"] nav button > span.flex > span { font-size: 11px; }
+.handheld aside[data-compact="true"] nav button svg { width: 18px; height: 18px; }
+.handheld aside[data-compact="true"] .active-store { padding: 6px 0; }
+.handheld :where(main, dialog) :where(button, select, input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"])) {
+  min-height: 34px;
+}
+.handheld :where(main,dialog) button:has(>svg:only-child) { min-width: 32px; }
+.handheld :where(main,dialog) :where(input[type="checkbox"],input[type="radio"]) {
+  min-width: 17px; min-height:17px; accent-color:#edc062;
+}
+.handheld :where(main,dialog) .text-xs { font-size: 13px; line-height: 1.4; }
+.handheld .archive-drop { padding: 8px 12px; border-width: 1px; }
+.handheld .archive-drop > div:first-child { width: 32px; height:32px; }
+.handheld .archive-drop > div:last-child > div:last-child { display: none; }
+.handheld main[data-page="settings"] section[id^="settings-"] { padding: 16px; }
+.handheld main[data-page="settings"] input { min-width: 0; }
+.handheld main[data-page="settings"] nav { position: sticky; top: 0; max-height: calc(100dvh - 118px); overflow-y:auto; }
+.handheld main[data-page="crashes"] .grid:has(> .self-start) { gap:12px; }
+.handheld :where(.fixed.inset-0:not(dialog,.pointer-events-none)) { overflow-y:auto; }
+.handheld .fixed.inset-0:not(dialog,.pointer-events-none) > :only-child:not(img) { max-height:calc(100dvh - 32px); overflow-y:auto; }
+.handheld [data-setup-guide] { scroll-padding-bottom:72px; }
+.handheld [data-setup-guide] > .space-y-5 { padding-block:12px; }
+.handheld [data-setup-guide] > .space-y-5 > :not(:last-child) { margin-block-end:12px; }
+.handheld [data-setup-guide] footer { position:sticky; bottom:0; background:#131318; padding-block:12px; }
+@media (max-height: 680px) {
+  .handheld aside:has([data-page="network"])[data-compact="true"] nav button { min-height: 37px; padding-block: 2px; }
+}
+@media (max-height: 635px) {
+  .handheld aside[data-compact="true"] nav button { min-height: 39px; padding-block: 3px; }
+  .handheld aside nav { padding-block: 3px; gap: 3px; }
+  .handheld aside nav > div:first-child > div { padding-block: 3px; }
+  .handheld .launcher-menu { padding: 14px; }
+  .handheld .launcher-actions { gap: 6px; margin-block: 10px; }
+  .handheld .launcher-actions button { padding: 8px 12px; }
+}
+@media (max-width: 1000px) {
+  .handheld .launcher-topbar select { min-width: 108px; max-width: 18vw; }
+  .handheld .launcher-topbar > [data-tauri-drag-region] { min-width: 4px; }
+  .handheld .launcher-topbar > div { gap:4px; }
+  .handheld aside[data-compact="false"] { position:absolute; inset:0 auto 0 0; z-index:20; background:#101116; box-shadow:10px 0 36px #0008; }
+  .handheld aside[data-compact="false"] + div { margin-left:78px; }
+  .handheld .launcher-content { padding-inline: 12px; }
+}

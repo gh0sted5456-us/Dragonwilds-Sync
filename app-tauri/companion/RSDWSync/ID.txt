@@ -1,0 +1,5 @@
+ModId: RSDWSync
+Name: Dragonwilds: Sync Core Integration
+Author: J4S
+Version: 3.0.0
+RuntimeRole: client

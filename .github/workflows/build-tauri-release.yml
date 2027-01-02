@@ -1,0 +1,111 @@
+name: "Build Dragonwilds: Sync (Windows & Linux/Steam Deck AppImage)"
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "app-tauri/**"
+      - ".github/workflows/build-tauri-release.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "app-tauri/**"
+      - ".github/workflows/build-tauri-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: app-tauri/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Install frontend dependencies
+        working-directory: app-tauri
+        run: npm ci
+      - name: Typecheck and run launcher unit tests
+        working-directory: app-tauri
+        run: |
+          npm run typecheck
+          npm test
+      - name: Run Rust unit tests
+        working-directory: app-tauri/src-tauri
+        run: cargo test --locked
+      - name: Run Rust clippy check
+        working-directory: app-tauri/src-tauri
+        run: cargo clippy --locked --all-targets
+      - name: Build Windows NSIS installer
+        working-directory: app-tauri
+        run: npm run tauri build -- --bundles nsis -- --locked
+      - name: Generate SHA-256 checksums
+        working-directory: app-tauri/src-tauri/target/release
+        shell: pwsh
+        run: |
+          $files = @(Get-Item "Dragonwilds Sync.exe") + @(Get-ChildItem "bundle/nsis/*.exe")
+          $files | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding UTF8 "SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsdw-sync-windows-x64
+          path: |
+            app-tauri/src-tauri/target/release/bundle/nsis/*.exe
+            app-tauri/src-tauri/target/release/Dragonwilds Sync.exe
+            app-tauri/src-tauri/target/release/SHA256SUMS.txt
+
+  build-linux-appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            pkg-config
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: app-tauri/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        working-directory: app-tauri
+        run: npm ci
+      - name: Typecheck and run launcher unit tests (Linux)
+        working-directory: app-tauri
+        run: |
+          npm run typecheck
+          npm test
+      - name: Run Rust unit tests (Linux)
+        working-directory: app-tauri/src-tauri
+        run: cargo test --locked
+      - name: Build Steam Deck / Linux x86_64 AppImage
+        working-directory: app-tauri
+        env:
+          NO_STRIP: "1"
+        run: npm run tauri build -- --bundles appimage -- --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsdw-sync-linux-steamdeck-appimage
+          path: app-tauri/src-tauri/target/release/bundle/appimage/*.AppImage
